@@ -37,7 +37,7 @@ export type SurfaceAction =
 
 /** Human-readable line summarising a surface_visual for logs/speech/text. */
 export function summariseVisual(evt: SurfaceVisualEvent): string {
-  return evt.title || evt.text || evt.url || evt.kind || "EVE update";
+  return evt.title || evt.text || evt.url || evt.kind || "Atlas update";
 }
 
 /**

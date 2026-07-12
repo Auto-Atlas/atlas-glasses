@@ -1,7 +1,7 @@
 /**
- * Photo bytes -> base64 -> POST to EVE's vision-frame endpoint.
+ * Photo bytes -> base64 -> POST to Atlas's vision-frame endpoint.
  *
- * Contract (EVE side):
+ * Contract (Atlas side):
  *   POST ${EVE_API_URL}/v1/vision/frame
  *   Authorization: Bearer <EVE_APP_TOKEN>
  *   { "request_id": "<hex>", "jpeg_b64": "<base64>" }   (8MB cap on the raw JPEG)
@@ -37,7 +37,7 @@ export class FrameTooLargeError extends Error {
 }
 
 /**
- * Build the JSON body EVE expects. Enforces the byte cap on the *raw* JPEG
+ * Build the JSON body Atlas expects. Enforces the byte cap on the *raw* JPEG
  * (before base64 expansion), matching the documented contract.
  */
 export function buildFramePayload(
@@ -57,7 +57,7 @@ export function buildFramePayload(
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 /**
- * POST a captured frame to EVE. Retries transient failures (network errors and
+ * POST a captured frame to Atlas. Retries transient failures (network errors and
  * 5xx) up to `config.framePostRetries` times with exponential backoff. Does NOT
  * retry a 4xx (a client/auth error will not fix itself). Throws on final
  * failure so the caller can log it against the request id.

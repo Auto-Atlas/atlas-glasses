@@ -1,14 +1,14 @@
 # eve-mentra-bridge
 
 A self-hosted [MentraOS](https://mentra.glass) app that bridges **Mentra Live**
-smart glasses to the self-hosted **EVE** assistant hub. It is a thin, testable
+smart glasses to the self-hosted **Atlas** assistant hub. It is a thin, testable
 bridge with three verified end-to-end paths plus one hardware-gated interaction
 stub.
 
 ```
-EVE  ──capture_frame──▶  glasses camera  ──jpeg──▶  EVE POST /v1/vision/frame
-EVE  ──surface_visual─▶  lens display  (or speaker fallback on Mentra Live)
-EVE  ──POST /narrate──▶  glasses speaker (TTS via SDK audio.speak)
+Atlas  ──capture_frame──▶  glasses camera  ──jpeg──▶  Atlas POST /v1/vision/frame
+Atlas  ──surface_visual─▶  lens display  (or speaker fallback on Mentra Live)
+Atlas  ──POST /narrate──▶  glasses speaker (TTS via SDK audio.speak)
 button press / wake  ──▶  (HARDWARE-GATED) ack only — LOOK flow is a TODO
 ```
 
@@ -19,10 +19,10 @@ Built against **`@mentra/sdk@2.1.29`** (latest stable at time of writing).
 - One `AppServer` (from `@mentra/sdk`) owns the app's HTTP server (the MentraOS
   webhook) and the session lifecycle. We mount our `POST /narrate` route on that
   same Express instance (`getExpressApp()`), so it shares the app's port.
-- A single `EveLink` WebSocket client connects to EVE's `/v1/stream` with
+- A single `EveLink` WebSocket client connects to Atlas's `/v1/stream` with
   subprotocol auth (`Sec-WebSocket-Protocol: bearer, <token>`) and
   `?surface=glasses`. It auto-reconnects with exponential backoff.
-- Inbound EVE events are dispatched onto whichever glasses session is currently
+- Inbound Atlas events are dispatched onto whichever glasses session is currently
   active:
   - `capture_frame` (acted on only when `source` is `any` or `glasses`) →
     `session.camera.requestPhoto()` → base64 → `POST ${EVE_API_URL}/v1/vision/frame`
@@ -31,7 +31,7 @@ Built against **`@mentra/sdk@2.1.29`** (latest stable at time of writing).
     when we have title+text, else a text wall. **Mentra Live has no display**
     (`capabilities.hasDisplay === false`) so it speaks the title instead (and
     always logs). The layout-writer path stays real for display devices.
-- `POST /narrate { text }` (bearer-checked with the shared EVE token) →
+- `POST /narrate { text }` (bearer-checked with the shared Atlas token) →
   `session.audio.speak(text)`.
 
 ## Confirmed SDK API surface (from `@mentra/sdk@2.1.29` type declarations)
@@ -77,7 +77,7 @@ cp .env.example .env
 ```
 
 `EVE_APP_TOKEN` is the shared bearer used for both directions: this bridge
-authenticates to EVE's REST + WS with it, and requires it on inbound `/narrate`
+authenticates to Atlas's REST + WS with it, and requires it on inbound `/narrate`
 calls.
 
 ### 3. Install, build, test, run
@@ -98,7 +98,7 @@ can only be **verified on real Mentra Live glasses paired to the MentraOS phone
 app** — there is no emulator path for the camera/speaker/buttons:
 
 - [ ] **Photo capture + latency** — `capture_frame` → `session.camera.requestPhoto()`
-      actually returns JPEG bytes, and round-trip latency to EVE is acceptable.
+      actually returns JPEG bytes, and round-trip latency to Atlas is acceptable.
 - [ ] **Speaker playback** — `/narrate` and the `surface_visual` speak-fallback
       actually produce audible TTS on the glasses (`session.audio.speak`).
 - [ ] **Button events** — `session.events.onButtonPress` fires with the real
@@ -115,9 +115,9 @@ app** — there is no emulator path for the camera/speaker/buttons:
 ## Not yet implemented (explicit TODOs in code)
 
 - **Wake / button LOOK flow** (`src/index.ts`): a button press currently only
-  logs and speaks an ack. The real flow (press/wake → photo → EVE) needs an
-  EVE-issued `request_id`; posting to `/v1/vision/frame` without one is wrong.
-  Once EVE exposes a LOOK-initiation endpoint, obtain a `request_id` there and
+  logs and speaks an ack. The real flow (press/wake → photo → Atlas) needs an
+  Atlas-issued `request_id`; posting to `/v1/vision/frame` without one is wrong.
+  Once Atlas exposes a LOOK-initiation endpoint, obtain a `request_id` there and
   reuse the existing frame-POST path.
 - **URL → QR code** (`src/display.ts`): when `surface_visual.url` is present on a
   display device, render a QR bitmap via `layouts.showBitmapView`. For now the
@@ -133,7 +133,7 @@ Put secrets in a chmod-600 `EnvironmentFile`, never in the unit or the repo.
 | File | Responsibility |
 | --- | --- |
 | `config.ts` | Env-driven config, validated fast at startup. No hardcoded hosts/tokens. |
-| `eve-link.ts` | EVE WS client: subprotocol auth + `surface=glasses`, backoff reconnect, pure `dispatchEveMessage` / `computeBackoff`. |
+| `eve-link.ts` | Atlas WS client: subprotocol auth + `surface=glasses`, backoff reconnect, pure `dispatchEveMessage` / `computeBackoff`. |
 | `frame-post.ts` | Photo bytes → base64 → `POST /v1/vision/frame` with cap + retries. |
 | `display.ts` | `surface_visual` → layout call, with speaker/log fallback for displayless devices. |
 | `narrate.ts` | `POST /narrate` bearer-checked → `session.audio.speak`. |

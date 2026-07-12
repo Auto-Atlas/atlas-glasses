@@ -1,5 +1,5 @@
 /**
- * EVE hub WebSocket client.
+ * Atlas hub WebSocket client.
  *
  * Connects to `${EVE_WS_URL}?surface=glasses` with subprotocol auth
  * (`Sec-WebSocket-Protocol: bearer, <token>`), auto-reconnects with
@@ -14,7 +14,7 @@
 import type { Logger } from "./logger.js";
 
 // ---------------------------------------------------------------------------
-// Inbound event contract (defined by the EVE side; we only consume it).
+// Inbound event contract (defined by the Atlas side; we only consume it).
 // ---------------------------------------------------------------------------
 
 export type CaptureSource = "any" | "phone" | "glasses";

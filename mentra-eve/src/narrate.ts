@@ -5,7 +5,7 @@
  *   Authorization: Bearer <EVE_APP_TOKEN>
  *   { "text": "..." }
  *
- * EVE (or any authorised caller) pushes text here and we speak it through the
+ * Atlas (or any authorised caller) pushes text here and we speak it through the
  * glasses' speaker via the MentraOS SDK (`session.audio.speak`). The route is
  * mounted on the AppServer's own Express instance so it shares the app's port.
  */

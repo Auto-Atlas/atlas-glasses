@@ -1,5 +1,5 @@
 /**
- * Centralised, env-driven configuration for the EVE <-> Mentra Live bridge.
+ * Centralised, env-driven configuration for the Atlas <-> Mentra Live bridge.
  *
  * PRODUCT RULE: nothing is hardcoded. Every host, token, port and tuning knob
  * comes from the environment and is validated at startup. Missing required
@@ -8,12 +8,12 @@
  */
 
 export interface BridgeConfig {
-  // --- EVE hub contract ---
-  /** EVE REST base, e.g. http://localhost:8799 (no trailing slash). */
+  // --- Atlas hub contract ---
+  /** Atlas REST base, e.g. http://localhost:8799 (no trailing slash). */
   eveApiUrl: string;
-  /** WebSocket URL for the EVE stream, e.g. ws://localhost:8799/v1/stream. */
+  /** WebSocket URL for the Atlas stream, e.g. ws://localhost:8799/v1/stream. */
   eveWsUrl: string;
-  /** Shared bearer token used for EVE REST + WS auth and inbound /narrate auth. */
+  /** Shared bearer token used for Atlas REST + WS auth and inbound /narrate auth. */
   eveAppToken: string;
 
   // --- MentraOS app identity ---
@@ -24,7 +24,7 @@ export interface BridgeConfig {
   /** Port this app's HTTP server (webhook + /narrate) listens on. */
   port: number;
 
-  // --- Reconnect / backoff knobs (EVE WS link) ---
+  // --- Reconnect / backoff knobs (Atlas WS link) ---
   reconnectBaseMs: number;
   reconnectMaxMs: number;
   reconnectFactor: number;
@@ -32,7 +32,7 @@ export interface BridgeConfig {
   // --- Frame POST retry knobs ---
   framePostRetries: number;
   framePostRetryBaseMs: number;
-  /** Hard cap on the JPEG payload we will POST to EVE (bytes). */
+  /** Hard cap on the JPEG payload we will POST to Atlas (bytes). */
   maxFrameBytes: number;
 }
 
