@@ -1,15 +1,15 @@
 /**
  * eve-mentra-bridge — entry point.
  *
- * Bridges Mentra Live smart glasses <-> the self-hosted EVE assistant hub:
+ * Bridges Mentra Live smart glasses <-> the self-hosted Atlas assistant hub:
  *
- *   EVE  --capture_frame-->  glasses camera  --jpeg-->  EVE /v1/vision/frame
- *   EVE  --surface_visual--> lens display (or speaker fallback on Mentra Live)
- *   EVE  --POST /narrate-->  glasses speaker (TTS)
+ *   Atlas  --capture_frame-->  glasses camera  --jpeg-->  Atlas /v1/vision/frame
+ *   Atlas  --surface_visual--> lens display (or speaker fallback on Mentra Live)
+ *   Atlas  --POST /narrate-->  glasses speaker (TTS)
  *   button press / wake word --> (HARDWARE-GATED) ack; LOOK flow is a TODO
  *
  * Wiring: one AppServer (from @mentra/sdk) owns the app's HTTP server + session
- * lifecycle. A single EveLink WS client talks to EVE and dispatches inbound
+ * lifecycle. A single EveLink WS client talks to Atlas and dispatches inbound
  * events onto whichever glasses session is currently active.
  */
 
@@ -53,7 +53,7 @@ export interface CaptureDeps {
 
 /**
  * Build the capture_frame handler. Honours the source filter (only "any" /
- * "glasses"), takes a photo on the active session, and POSTs it to EVE under
+ * "glasses"), takes a photo on the active session, and POSTs it to Atlas under
  * the same request id.
  */
 export function makeCaptureFrameHandler(deps: CaptureDeps) {
@@ -110,7 +110,7 @@ export class MentraEveBridge extends AppServer {
     });
   }
 
-  /** Start the single EVE WS link and route its events to the active session. */
+  /** Start the single Atlas WS link and route its events to the active session. */
   private setupEveLink(): void {
     const captureHandler = makeCaptureFrameHandler({
       config: this.bridgeConfig,
@@ -161,13 +161,13 @@ export class MentraEveBridge extends AppServer {
     this.bridgeLogger.info({ sessionId, userId }, "session: started");
 
     // --- Wake / interaction (HARDWARE-GATED) ---
-    // The real "LOOK" flow (button/wake -> photo -> EVE) needs an EVE-issued
+    // The real "LOOK" flow (button/wake -> photo -> Atlas) needs an Atlas-issued
     // request_id to POST a frame against; posting to /v1/vision/frame WITHOUT
-    // one is wrong. Until EVE exposes a LOOK-initiation endpoint, we only ack.
+    // one is wrong. Until Atlas exposes a LOOK-initiation endpoint, we only ack.
     // Verified end-to-end paths are: capture_frame, surface_visual, /narrate.
     session.events.onButtonPress((data) => {
       this.bridgeLogger.info({ buttonId: data.buttonId, pressType: data.pressType }, "button: press (ack only — LOOK flow TODO)");
-      // TODO(look-flow): call EVE's LOOK-initiation endpoint to obtain a
+      // TODO(look-flow): call Atlas's LOOK-initiation endpoint to obtain a
       // request_id, then take a photo and POST it as a capture_frame reply.
       void session.audio.speak("On it.").catch(() => {});
     });
